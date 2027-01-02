@@ -16,7 +16,7 @@ def analysis_completion_issue(key, values):
         from .little import CONTACTS
         points=values.get("Puntos",{}) or {}
         if any(code not in points for code,_ in CONTACTS) or not _filled(values.get("Indice de Little px relativos")):
-            return "Little requiere los seis puntos para completar los cinco segmentos."
+            return "Little requiere los diez puntos anatómicos (dos por cada uno de los cinco contactos interdentales) para completar el índice."
         return None
     if key in ("moyers","tanaka_johnston"):
         points=values.get("Puntos",{}) or {}
