@@ -7,18 +7,48 @@ from PySide6.QtWidgets import (QDialog, QGraphicsView, QGraphicsScene, QLabel, Q
     QHeaderView, QDialogButtonBox, QTextEdit, QFormLayout, QMessageBox)
 
 CONTACTS = [
-    ("P1", "Sector distal del canino derecho (13 superior / 43 inferior)"),
-    ("P2", "Contacto entre incisivo lateral y central derechos (12–11 / 42–41)"),
-    ("P3", "Contacto interincisivo derecho (11–21 / 41–31)"),
-    ("P4", "Contacto interincisivo izquierdo (21–22 / 31–32)"),
-    ("P5", "Contacto entre incisivo central y lateral izquierdos (22–23 / 32–33)"),
-    ("P6", "Sector distal del canino izquierdo (23 superior / 33 inferior)"),
+    ("P1_M", "Canino derecho · superficie mesial (13 superior / 43 inferior)"),
+    ("P1_D", "Incisivo lateral derecho · superficie distal (12 / 42)"),
+    ("P2_M", "Incisivo lateral derecho · superficie mesial (12 / 42)"),
+    ("P2_D", "Incisivo central derecho · superficie distal (11 / 41)"),
+    ("P3_M", "Incisivo central derecho · superficie mesial (11 / 41)"),
+    ("P3_D", "Incisivo central izquierdo · superficie distal (21 / 31)"),
+    ("P4_M", "Incisivo central izquierdo · superficie mesial (21 / 31)"),
+    ("P4_D", "Incisivo lateral izquierdo · superficie distal (22 / 32)"),
+    ("P5_M", "Incisivo lateral izquierdo · superficie mesial (22 / 32)"),
+    ("P5_D", "Canino izquierdo · superficie distal (23 superior / 33 inferior)"),
 ]
 SEGMENTS = [
-    ("P1–P2", "P1", "P2"), ("P2–P3", "P2", "P3"),
-    ("P3–P4", "P3", "P4"), ("P4–P5", "P4", "P5"),
-    ("P5–P6", "P5", "P6"),
+    ("P1", "P1_M", "P1_D"), ("P2", "P2_M", "P2_D"),
+    ("P3", "P3_M", "P3_D"), ("P4", "P4_M", "P4_D"),
+    ("P5", "P5_M", "P5_D"),
 ]
+
+def little_measurements(points):
+    measures = {}
+    for label, first, second in SEGMENTS:
+        if first in points and second in points:
+            measures[label] = math.hypot(points[second][0]-points[first][0],
+                                         points[second][1]-points[first][1])
+    return measures, sum(measures.values()) if len(measures) == 5 else None
+
+def little_interpretation(total_mm, arch="Inferior"):
+    """Interpretación orientativa; los umbrales se aplican solo al índice inferior calibrado."""
+    if arch.lower() not in ("inferior", "mandibular"):
+        return "Descriptivo: la clasificación de Little se valida para la arcada mandibular."
+    if total_mm is None:
+        return "Incompleto: faltan puntos anatómicos."
+    if not math.isfinite(total_mm) or total_mm < 0:
+        return "No interpretable: valor de medición inválido."
+    if total_mm == 0:
+        return "Sin irregularidad lineal detectable (0 mm)."
+    if total_mm <= 3:
+        return "Irregularidad mínima (0.1–3.0 mm)."
+    if total_mm <= 6:
+        return "Irregularidad moderada (3.1–6.0 mm)."
+    if total_mm <= 9:
+        return "Irregularidad severa (6.1–9.0 mm)."
+    return "Irregularidad muy severa (más de 9.0 mm)."
 
 def little_measurements(points):
     measures = {}
@@ -171,7 +201,7 @@ class LittleDialog(QDialog):
         buttons.rejected.connect(self.reject)
         layout = QVBoxLayout(self)
         layout.addWidget(QLabel(
-            "El registro utiliza seis referencias anatómicas ordenadas (P1–P6) y suma los cinco segmentos consecutivos. "
+            "El índice compara diez puntos anatómicos, dos por cada uno de los cinco contactos interdentales. "
             "Las distancias se expresan en píxeles relativos; no equivalen a milímetros."
         ))
         layout.addWidget(splitter, 1)
@@ -211,14 +241,14 @@ class LittleDialog(QDialog):
             self.update_view()
     def update_view(self):
         self.canvas.render_points(self.points)
-        self.progress.setText(f"Puntos colocados: {len(self.points)}/6")
+        self.progress.setText(f"Superficies anatómicas colocadas: {len(self.points)}/10")
         measures, total = little_measurements(self.points)
         for row, (name, _, _) in enumerate(SEGMENTS):
             self.table.setItem(row, 0, QTableWidgetItem(name))
             self.table.setItem(row, 1, QTableWidgetItem(f"{measures[name]:.2f}" if name in measures else "—"))
         if total is None:
             self.total.setText("Índice de Little: — (faltan puntos)")
-            self.diagnosis.setText("Coloca los seis referencias para completar los cinco segmentos.")
+            self.diagnosis.setText("Coloca las diez superficies anatómicas (dos por contacto) para completar los cinco segmentos.")
         else:
             self.total.setText(f"Índice de Little: {total:.2f} px relativos")
             self.diagnosis.setText(
