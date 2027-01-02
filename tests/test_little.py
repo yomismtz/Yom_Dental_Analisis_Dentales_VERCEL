@@ -36,7 +36,7 @@ def test_little_interpretation_requires_mandibular_arch_and_calibration():
     assert "Incompleto" in little_interpretation(None, "Inferior")
 
 def test_little_segments_follow_the_requested_fdi_surface_sequence():
-    assert [name for name, _, _ in SEGMENT_LABELS.items()] == ["Inferior", "Superior"]
+    assert list(SEGMENT_LABELS.keys()) == ["Inferior", "Superior"]
     assert SEGMENT_LABELS["Inferior"] == ["33M–32D", "32M–31D", "31M–41M", "41D–42M", "42D–43M"]
     assert SEGMENT_LABELS["Superior"] == ["23M–22D", "22M–21D", "21M–11M", "11D–12M", "12D–13M"]
     assert [name for name, _, _ in SEGMENTS] == ["P1", "P2", "P3", "P4", "P5"]
