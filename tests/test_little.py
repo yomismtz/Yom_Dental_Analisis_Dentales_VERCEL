@@ -1,4 +1,4 @@
-from app.little import little_measurements, little_interpretation, SEGMENTS, CONTACTS
+from app.little import little_measurements, little_interpretation, SEGMENTS, SEGMENT_LABELS, CONTACTS
 
 def test_little_sums_five_interproximal_displacements_from_ten_anatomical_points():
     points = {}
@@ -36,9 +36,10 @@ def test_little_interpretation_requires_mandibular_arch_and_calibration():
     assert "Incompleto" in little_interpretation(None, "Inferior")
 
 def test_little_segments_follow_the_requested_fdi_surface_sequence():
-    assert [name for name, _, _ in SEGMENTS] == [
-        "33M–32D", "32M–31D", "31M–41M", "41D–42M", "42D–43M"
-    ]
+    assert [name for name, _, _ in SEGMENT_LABELS.items()] == ["Inferior", "Superior"]
+    assert SEGMENT_LABELS["Inferior"] == ["33M–32D", "32M–31D", "31M–41M", "41D–42M", "42D–43M"]
+    assert SEGMENT_LABELS["Superior"] == ["23M–22D", "22M–21D", "21M–11M", "11D–12M", "12D–13M"]
+    assert [name for name, _, _ in SEGMENTS] == ["P1", "P2", "P3", "P4", "P5"]
     assert [key for key, _ in CONTACTS] == [
         "P1_M", "P1_D", "P2_M", "P2_D", "P3_M",
         "P3_D", "P4_M", "P4_D", "P5_M", "P5_D"
