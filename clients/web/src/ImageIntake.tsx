@@ -114,10 +114,52 @@ export default function ImageIntake({ onChange, label, backgroundRemoval = true 
       if (!context) return;
       context.filter = `brightness(${adjust.brightness}%) contrast(${adjust.contrast}%) saturate(${adjust.saturation}%)`;
       context.drawImage(base, sx, sy, cropWidth, cropHeight, 0, 0, canvas.width, canvas.height);
+      if (adjust.sharpness > 0) {
+        const original = context.getImageData(0, 0, canvas.width, canvas.height);
+        const blurCanvas = document.createElement("canvas");
+        blurCanvas.width = canvas.width; blurCanvas.height = canvas.height;
+        const blurContext = blurCanvas.getContext("2d", { willReadFrequently: true });
+        if (blurContext) {
+          blurContext.filter = "blur(1px)";
+          blurContext.drawImage(canvas, 0, 0);
+          const blurred = blurContext.getImageData(0, 0, canvas.width, canvas.height);
+          const amount = adjust.sharpness / 100;
+          for (let i = 0; i < original.data.length; i += 4) {
+            for (let channel = 0; channel < 3; channel++) {
+              original.data[i + channel] = Math.max(0, Math.min(255,
+                original.data[i + channel] + amount * (original.data[i + channel] - blurred.data[i + channel])));
+            }
+          }
+          context.putImageData(original, 0, 0);
+        }
+      }
+      if (backgroundRemoval && removeBackground) {
+        const imageData = context.getImageData(0, 0, canvas.width, canvas.height);
+        const data = imageData.data, w = canvas.width, h = canvas.height, count = w * h;
+        const target = backgroundMode === "color"
+          ? [parseInt(backgroundColor.slice(1,3),16), parseInt(backgroundColor.slice(3,5),16), parseInt(backgroundColor.slice(5,7),16)]
+          : (() => {
+              const samples: number[][] = [[],[],[]];
+              const stride = Math.max(1, Math.floor(Math.min(w,h) / 180));
+              for(let x=0;x<w;x+=stride) for(const y of [0,h-1]) {const i=(y*w+x)*4;for(let k=0;k<3;k++)samples[k].push(data[i+k]);}
+              for(let y=0;y<h;y+=stride) for(const x of [0,w-1]) {const i=(y*w+x)*4;for(let k=0;k<3;k++)samples[k].push(data[i+k]);}
+              return samples.map(a=>{a.sort((x,y)=>x-y);return a[Math.floor(a.length/2)]??255;});
+            })();
+        const tolerance=backgroundTolerance, feather=Math.max(1,backgroundFeather);
+        const eligible=new Uint8Array(count), visited=new Uint8Array(count), queue=new Int32Array(count);
+        for(let pixel=0;pixel<count;pixel++){const i=pixel*4,dr=data[i]-target[0],dg=data[i+1]-target[1],db=data[i+2]-target[2];if(Math.sqrt(dr*dr+dg*dg+db*db)<=tolerance+feather)eligible[pixel]=1;}
+        let head=0,tail=0;
+        const seed=(pixel:number)=>{if(eligible[pixel]&&!visited[pixel]){visited[pixel]=1;queue[tail++]=pixel;}};
+        for(let x=0;x<w;x++){seed(x);seed((h-1)*w+x);}
+        for(let y=1;y<h-1;y++){seed(y*w);seed(y*w+w-1);}
+        while(head<tail){const pixel=queue[head++],x=pixel%w,y=(pixel-x)/w;if(x>0)seed(pixel-1);if(x<w-1)seed(pixel+1);if(y>0)seed(pixel-w);if(y<h-1)seed(pixel+w);}
+        for(let pixel=0;pixel<count;pixel++)if(visited[pixel]){const i=pixel*4,dr=data[i]-target[0],dg=data[i+1]-target[1],db=data[i+2]-target[2],d=Math.sqrt(dr*dr+dg*dg+db*db);data[i+3]=Math.min(data[i+3],Math.max(0,Math.min(255,Math.round((d-tolerance)/feather*255))));}
+        context.putImageData(imageData,0,0);
+      }
     };
     image.src = sourceUrl;
     return () => { cancelled = true; };
-  }, [sourceUrl, rotation, adjust]);
+  }, [sourceUrl, rotation, adjust, backgroundRemoval, removeBackground, backgroundMode, backgroundColor, backgroundTolerance, backgroundFeather]);
 
   async function applyAndUpload() {
     if (!sourceUrl || !pending) return;
@@ -232,7 +274,7 @@ export default function ImageIntake({ onChange, label, backgroundRemoval = true 
       <div className="image-editor-dialog">
         <div className="panel-heading"><div><h2>Editar imagen antes de subir</h2><p>{pending?.name} · los cambios se aplican a una copia.</p></div></div>
         <div style={{overflow:"hidden",width:"100%",background:"#171923",borderRadius:12,display:"flex",alignItems:"center",justifyContent:"center"}}>
-          <canvas ref={previewCanvasRef} role="img" aria-label="Vista previa del recorte y los ajustes que se guardarán" style={{display:"block",width:"100%",maxHeight:420,objectFit:"contain",backgroundColor:"#fff",backgroundImage:"linear-gradient(45deg,#d7d7d7 25%,transparent 25%),linear-gradient(-45deg,#d7d7d7 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#d7d7d7 75%),linear-gradient(-45deg,transparent 75%,#d7d7d7 75%)",backgroundSize:"20px 20px",backgroundPosition:"0 0,0 10px,10px -10px,-10px 0"}} />
+          <canvas ref={previewCanvasRef} role="img" aria-label="Vista previa del recorte y los ajustes que se guardarán" style={{display:"block",width:"100%",maxHeight:420,objectFit:"contain",backgroundColor:"transparent",backgroundImage:"linear-gradient(45deg,#d7d7d7 25%,transparent 25%),linear-gradient(-45deg,#d7d7d7 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#d7d7d7 75%),linear-gradient(-45deg,transparent 75%,#d7d7d7 75%)",backgroundSize:"20px 20px",backgroundPosition:"0 0,0 10px,10px -10px,-10px 0"}} />
         </div>
         <div className="point-actions">
           <button type="button" className="secondary" onClick={() => setRotation(v => (v + 270) % 360)}>↶ Girar -90°</button>
