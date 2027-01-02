@@ -91,13 +91,15 @@ export default function ImageIntake({ onChange, label, backgroundRemoval = true 
       const quarterTurn = Math.abs(rotation % 180) === 90;
       const rotatedWidth = quarterTurn ? image.naturalHeight : image.naturalWidth;
       const rotatedHeight = quarterTurn ? image.naturalWidth : image.naturalHeight;
-      const scale = Math.min(1, 3000 / Math.max(rotatedWidth, rotatedHeight));
+      const scale = Math.min(1, 1200 / Math.max(rotatedWidth, rotatedHeight));
       const width = Math.max(1, Math.round(rotatedWidth * scale));
       const height = Math.max(1, Math.round(rotatedHeight * scale));
       const base = document.createElement("canvas");
       base.width = width; base.height = height;
       const baseContext = base.getContext("2d");
       if (!baseContext) return;
+      baseContext.imageSmoothingEnabled = true;
+      baseContext.imageSmoothingQuality = "high";
       baseContext.translate(width / 2, height / 2);
       baseContext.rotate(rotation * Math.PI / 180);
       baseContext.drawImage(image, -image.naturalWidth * scale / 2, -image.naturalHeight * scale / 2, image.naturalWidth * scale, image.naturalHeight * scale);
