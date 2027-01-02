@@ -7,24 +7,26 @@ from PySide6.QtWidgets import (QDialog, QGraphicsView, QGraphicsScene, QLabel, Q
     QHeaderView, QDialogButtonBox, QTextEdit, QFormLayout, QMessageBox)
 
 CONTACTS = [
-    ("P1_M", "33 inferior · superficie mesial (23 superior)"),
-    ("P1_D", "32 inferior · superficie distal (22 superior)"),
-    ("P2_M", "32 inferior · superficie mesial (22 superior)"),
-    ("P2_D", "31 inferior · superficie distal (21 superior)"),
-    ("P3_M", "31 inferior · superficie mesial (21 superior)"),
-    ("P3_D", "41 inferior · superficie mesial (11 superior)"),
-    ("P4_M", "41 inferior · superficie distal (11 superior)"),
-    ("P4_D", "42 inferior · superficie mesial (12 superior)"),
-    ("P5_M", "42 inferior · superficie distal (12 superior)"),
-    ("P5_D", "43 inferior · superficie mesial (13 superior)"),
+    ("P1_M", "33 inferior / 23 superior · superficie mesial"),
+    ("P1_D", "32 inferior / 22 superior · superficie distal"),
+    ("P2_M", "32 inferior / 22 superior · superficie mesial"),
+    ("P2_D", "31 inferior / 21 superior · superficie distal"),
+    ("P3_M", "31 inferior / 21 superior · superficie mesial"),
+    ("P3_D", "41 inferior / 11 superior · superficie mesial"),
+    ("P4_M", "41 inferior / 11 superior · superficie distal"),
+    ("P4_D", "42 inferior / 12 superior · superficie mesial"),
+    ("P5_M", "42 inferior / 12 superior · superficie distal"),
+    ("P5_D", "43 inferior / 13 superior · superficie mesial"),
 ]
 SEGMENTS = [
-    ("33M–32D", "P1_M", "P1_D"),
-    ("32M–31D", "P2_M", "P2_D"),
-    ("31M–41M", "P3_M", "P3_D"),
-    ("41D–42M", "P4_M", "P4_D"),
-    ("42D–43M", "P5_M", "P5_D"),
+    ("P1", "P1_M", "P1_D"), ("P2", "P2_M", "P2_D"),
+    ("P3", "P3_M", "P3_D"), ("P4", "P4_M", "P4_D"),
+    ("P5", "P5_M", "P5_D"),
 ]
+SEGMENT_LABELS = {
+    "Inferior": ["33M–32D", "32M–31D", "31M–41M", "41D–42M", "42D–43M"],
+    "Superior": ["23M–22D", "22M–21D", "21M–11M", "11D–12M", "12D–13M"],
+}
 
 def little_measurements(points):
     measures = {}
@@ -246,7 +248,8 @@ class LittleDialog(QDialog):
         self.progress.setText(f"Superficies anatómicas colocadas: {len(self.points)}/10")
         measures, total = little_measurements(self.points)
         for row, (name, _, _) in enumerate(SEGMENTS):
-            self.table.setItem(row, 0, QTableWidgetItem(name))
+            display_name = SEGMENT_LABELS.get(self.arch, SEGMENT_LABELS["Inferior"])[row]
+            self.table.setItem(row, 0, QTableWidgetItem(display_name))
             self.table.setItem(row, 1, QTableWidgetItem(f"{measures[name]:.2f}" if name in measures else "—"))
         if total is None:
             self.total.setText("Índice de Little: — (faltan puntos)")
@@ -263,7 +266,8 @@ class LittleDialog(QDialog):
             "Arcada": self.arch,
             "Puntos": {key: list(value) for key, value in self.points.items()},
             "Unidad": "px_relativos",
-            "Segmentos": measures,
+            "Segmentos": {SEGMENT_LABELS.get(self.arch, SEGMENT_LABELS["Inferior"])[i]: measures[key]
+                          for i, (key, _, _) in enumerate(SEGMENTS) if key in measures},
             "Indice de Little px relativos": total,
             "Clasificacion clinica": "No asignada: imagen sin calibracion 1:1",
         }
