@@ -12,14 +12,18 @@ test("distance and path length use Euclidean geometry",()=>{
   assert.equal(polylineLength([p(0,0),p(3,4),p(6,8)]),10);
   assert.equal(polylineLength([p(0,0)]),null);
 });
-test("Little index requires six ordered anatomical references and sums five consecutive segments",()=>{
-  const points=[p(0,0),p(3,4),p(3,6),p(6,10),p(6,14),p(6,19)];
+test("Little index sums the five specified FDI surface-to-surface displacements in anatomical order",()=>{
+  const points=[p(0,0),p(3,4),p(10,0),p(10,2),p(20,0),p(23,4),p(30,0),p(30,4),p(40,0),p(40,5)];
   const result=littleIrregularityIndex(points);
   assert.deepEqual(result.segments,[5,2,5,4,5]);
   assert.equal(result.total,21);
-  assert.equal(littleIrregularityIndex(points.slice(0,5)),null);
-  assert.equal(littleIrregularityIndex([p(0,0),p(3,4),null,...points.slice(3)]),null);
-  assert.equal(littleIrregularityIndex([...points,p(7,20)]),null);
+  assert.equal(littleIrregularityIndex(points.slice(0,9)),null);
+  assert.equal(littleIrregularityIndex([p(0,0),null,...points.slice(2)]),null);
+  assert.equal(littleIrregularityIndex([...points,p(50,0)]),null);
+});
+test("Little index returns zero for coincident points within each contact pair",()=>{
+  const points=Array.from({length:5},(_,i)=>[p(i*10,i),p(i*10,i)]).flat();
+  assert.deepEqual(littleIrregularityIndex(points),{segments:[0,0,0,0,0],total:0});
 });
 test("Tanaka-Johnston predicts one quadrant from four-incisor sum",()=>{
   assert.equal(tanakaJohnstonPrediction(22,"superior"),22);

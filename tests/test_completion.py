@@ -57,14 +57,14 @@ def test_photo_visual_criteria_must_be_evaluated():
     assert "criterios visuales" in analysis_completion_issue("smile", values).lower()
 
 
-def test_little_requires_six_points_and_a_calculated_index():
+def test_little_requires_ten_anatomical_points_and_a_calculated_index():
     from app.little import CONTACTS
     points = {code: [index, index] for index, (code, _) in enumerate(CONTACTS)}
     values = {"Puntos": points, "Indice de Little px relativos": 5.0}
     assert analysis_completion_issue("little_upper", values) is None
-    values["Puntos"].pop("P6")
+    assert analysis_completion_issue("little_lower", values) is None
+    values["Puntos"].pop("P5_D")
     assert analysis_completion_issue("little_upper", values)
-
 
 def test_cervical_no_evaluable_is_an_explicit_completed_observation():
     assert analysis_completion_issue(

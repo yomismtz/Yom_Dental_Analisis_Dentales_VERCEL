@@ -15,10 +15,10 @@ export function polylineLength(points) {
 }
 
 export function littleIrregularityIndex(orderedPoints) {
-  if (!Array.isArray(orderedPoints) || orderedPoints.length !== 6) return null;
+  if (!Array.isArray(orderedPoints) || orderedPoints.length !== 10) return null;
   const segments = [];
-  for (let index = 1; index < orderedPoints.length; index += 1) {
-    const distance = distanceBetweenPoints(orderedPoints[index - 1], orderedPoints[index]);
+  for (let index = 0; index < orderedPoints.length; index += 2) {
+    const distance = distanceBetweenPoints(orderedPoints[index], orderedPoints[index + 1]);
     if (distance === null) return null;
     segments.push(distance);
   }
