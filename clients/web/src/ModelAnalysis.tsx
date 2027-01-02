@@ -51,7 +51,7 @@ function modelPointGuide(method:Method,view:ViewKey,code:string):{title:string;w
   const point=LITTLE_POINTS.find(item=>item.id===code)!;
   const archLabel=view==="upper"?"arcada superior":"arcada inferior";
   const detail=view==="upper"?point.upper:point.lower;
-  return {title:point.label,where:"Punto anatómico "+detail+" en la vista oclusal de la "+archLabel+".",place:"Marca el punto de contacto anatómico de esa superficie proximal, no el centro del espacio interproximal. Cada segmento compara las dos superficies que forman un mismo contacto.",check:"Confirma la orientación y numeración FDI. Marca las diez superficies proximales de los seis dientes anteriores, agrupadas en cinco pares de contacto. No marques cúspides ni centros de coronas."};
+  return {title:detail,where:"Punto anatómico "+detail+" en la vista oclusal de la "+archLabel+".",place:"Marca el punto de contacto anatómico de esa superficie proximal, no el centro del espacio interproximal. Cada segmento compara las dos superficies que forman un mismo contacto.",check:"Confirma la orientación y numeración FDI. Marca las diez superficies proximales de los seis dientes anteriores, agrupadas en cinco pares de contacto. No marques cúspides ni centros de coronas."};
  }
  const [number,surface]=code.split("_");
  const archLabel=view==="upper"?"arcada superior":view==="lower"?"arcada inferior":"vista de incisivos inferiores";
