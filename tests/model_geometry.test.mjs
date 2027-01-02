@@ -12,7 +12,7 @@ test("distance and path length use Euclidean geometry",()=>{
   assert.equal(polylineLength([p(0,0),p(3,4),p(6,8)]),10);
   assert.equal(polylineLength([p(0,0)]),null);
 });
-test("Little index sums five paired interproximal displacements from ten anatomical points",()=>{
+test("Little index sums the five specified FDI surface-to-surface displacements in anatomical order",()=>{
   const points=[p(0,0),p(3,4),p(10,0),p(10,2),p(20,0),p(23,4),p(30,0),p(30,4),p(40,0),p(40,5)];
   const result=littleIrregularityIndex(points);
   assert.deepEqual(result.segments,[5,2,5,4,5]);
