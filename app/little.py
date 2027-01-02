@@ -7,21 +7,23 @@ from PySide6.QtWidgets import (QDialog, QGraphicsView, QGraphicsScene, QLabel, Q
     QHeaderView, QDialogButtonBox, QTextEdit, QFormLayout, QMessageBox)
 
 CONTACTS = [
-    ("P1_M", "Canino derecho · superficie mesial (13 superior / 43 inferior)"),
-    ("P1_D", "Incisivo lateral derecho · superficie distal (12 / 42)"),
-    ("P2_M", "Incisivo lateral derecho · superficie mesial (12 / 42)"),
-    ("P2_D", "Incisivo central derecho · superficie distal (11 / 41)"),
-    ("P3_M", "Incisivo central derecho · superficie mesial (11 / 41)"),
-    ("P3_D", "Incisivo central izquierdo · superficie distal (21 / 31)"),
-    ("P4_M", "Incisivo central izquierdo · superficie mesial (21 / 31)"),
-    ("P4_D", "Incisivo lateral izquierdo · superficie distal (22 / 32)"),
-    ("P5_M", "Incisivo lateral izquierdo · superficie mesial (22 / 32)"),
-    ("P5_D", "Canino izquierdo · superficie distal (23 superior / 33 inferior)"),
+    ("P1_M", "33 inferior · superficie mesial (23 superior)"),
+    ("P1_D", "32 inferior · superficie distal (22 superior)"),
+    ("P2_M", "32 inferior · superficie mesial (22 superior)"),
+    ("P2_D", "31 inferior · superficie distal (21 superior)"),
+    ("P3_M", "31 inferior · superficie mesial (21 superior)"),
+    ("P3_D", "41 inferior · superficie mesial (11 superior)"),
+    ("P4_M", "41 inferior · superficie distal (11 superior)"),
+    ("P4_D", "42 inferior · superficie mesial (12 superior)"),
+    ("P5_M", "42 inferior · superficie distal (12 superior)"),
+    ("P5_D", "43 inferior · superficie mesial (13 superior)"),
 ]
 SEGMENTS = [
-    ("P1", "P1_M", "P1_D"), ("P2", "P2_M", "P2_D"),
-    ("P3", "P3_M", "P3_D"), ("P4", "P4_M", "P4_D"),
-    ("P5", "P5_M", "P5_D"),
+    ("33M–32D", "P1_M", "P1_D"),
+    ("32M–31D", "P2_M", "P2_D"),
+    ("31M–41M", "P3_M", "P3_D"),
+    ("41D–42M", "P4_M", "P4_D"),
+    ("42D–43M", "P5_M", "P5_D"),
 ]
 
 def little_measurements(points):
@@ -165,7 +167,7 @@ class LittleDialog(QDialog):
         self.conclusion = QTextEdit(self.existing.get("conclusion", ""))
         self.conclusion.setMaximumHeight(70)
         left_layout = QVBoxLayout()
-        left_layout.addWidget(QLabel("Modelo · seis referencias anatómicas P1–P6"))
+        left_layout.addWidget(QLabel("Modelo · diez superficies anatómicas en cinco segmentos"))
         left_layout.addWidget(self.canvas, 1)
         left_layout.addWidget(self.hint)
         left = __import__("PySide6.QtWidgets", fromlist=["QWidget"]).QWidget()
@@ -201,7 +203,7 @@ class LittleDialog(QDialog):
         buttons.rejected.connect(self.reject)
         layout = QVBoxLayout(self)
         layout.addWidget(QLabel(
-            "El índice compara diez puntos anatómicos, dos por cada uno de los cinco contactos interdentales. "
+            "El índice compara diez puntos anatómicos, con la secuencia 33M–32D, 32M–31D, 31M–41M, 41D–42M y 42D–43M. "
             "Las distancias se expresan en píxeles relativos; no equivalen a milímetros."
         ))
         layout.addWidget(splitter, 1)
